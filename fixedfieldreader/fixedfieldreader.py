@@ -13,9 +13,10 @@
 # limitations under the License.
 
 
-"""This contains classes for reading files with lines structured as
-fixed-width fields and a factory for creating them.
+"""Readers for lines of fixed-width fields, and the factory that makes them.
 
+`FixedFieldReaderFactory` describes the fields, from widths, positions or
+a CSV spec, and makes readers for files with `FixedFieldReaderFactory.reader`.
 """
 import csv
 import logging
@@ -42,27 +43,31 @@ _SIMPLE_TYPES = {
 
 
 def _implied_decimal(places):
+    """Return a converter to a `Decimal` with `places` implied decimals."""
     def convert(text):
         return Decimal(text).scaleb(-places)
     return convert
 
 
 def _date(fmt):
+    """Return a converter to a `datetime.date`, parsed with `fmt`."""
     def convert(text):
         return datetime.strptime(text, fmt).date()
     return convert
 
 
 def _datetime(fmt):
+    """Return a converter to a `datetime.datetime`, parsed with `fmt`."""
     def convert(text):
         return datetime.strptime(text, fmt)
     return convert
 
 
 def _converter(name, type):
-    """Return the converter for a field's type: None for a string, else a
-    callable taking the field's stripped text.
+    """Return the converter for a field's type.
 
+    That's None for a string, else a callable taking the field's stripped
+    text.
     """
     if type is str:
         return None
@@ -93,26 +98,33 @@ class _Field:
 
 
 class FixedFieldReaderBase:
-    """Base class for reading iterables of lines structured as fixed-width
-    fields.
+    """Base class of the readers, which read lines of fixed-width fields.
 
+    Readers are usually made by `FixedFieldReaderFactory.reader`, which
+    supplies `struct`, `names` and `fields`.
+
+    Args:
+        file: The lines to read, as `bytes`: a file opened in binary mode,
+            or any iterable of `bytes`. Line endings are ignored.
+        struct: A `struct.Struct` that splits a line into its fields: an
+            `s` format for each field, and `x` for bytes to skip.
+        names: The fields' names, in order.
+        wholeline: If true, a line must be exactly as long as the fields;
+            otherwise bytes after the last field are ignored.
+        badlines: What to do with a line that's the wrong length
+            (`RowLengthError`) or has a field that can't be decoded or
+            converted (`RowValueError`): `'error'` raises the error,
+            `'warn'` logs it as a warning and skips the line, and
+            `'ignore'` skips the line.
+        fields: How to convert each field, from `FixedFieldReaderFactory`.
+            By default every field is a string.
+        encoding: The encoding of the fields' bytes.
+
+    Raises:
+        InitError: If `badlines` isn't one of those values.
     """
     def __init__(self, file, struct, names, wholeline, badlines, *,
                  fields=None, encoding='utf-8'):
-        """@param file the file (iterable of lines) to read.
-        @param struct the struct instance for the fields.
-        @param names an iterable of field names.
-        @param wholeline if true, throw an exception if the field
-          sizes do not comprise the entire line.
-        @param badlines one of 'error' (raise an exception), 'warn'
-          (print a warning and continue), and 'ignore' (silently
-          continue) to control behavior on processing malformed
-          records.
-        @param fields how to convert each field (from
-          `FixedFieldReaderFactory`); by default, all are strings.
-        @param encoding the encoding of the fields' bytes.
-
-        """
         self.file = file
         self.struct = struct
         self.names = list(names)
@@ -175,32 +187,57 @@ class FixedFieldReaderBase:
 
 
 class FixedFieldReader(FixedFieldReaderBase):
-    """Class for reading files with lines structured as fixed-width fields
-    and providing fields as namedtuples.
+    """Reads lines of fixed-width fields, giving each line as a namedtuple.
 
+    Iterating over the reader gives a `Row` namedtuple for each line, whose
+    attributes are the fields' names. Names that aren't valid identifiers
+    (e.g. `358_cause_recode`) or are repeated get positional names instead
+    (e.g. `_39`), as with `collections.namedtuple`'s `rename`.
+
+    Readers are usually made by `FixedFieldReaderFactory.reader`.
+
+    Args:
+        file: The lines to read, as `bytes`: a file opened in binary mode,
+            or any iterable of `bytes`. Line endings are ignored.
+        struct: A `struct.Struct` that splits a line into its fields: an
+            `s` format for each field, and `x` for bytes to skip.
+        names: The fields' names, in order.
+        wholeline: If true, a line must be exactly as long as the fields;
+            otherwise bytes after the last field are ignored.
+        badlines: What to do with a line that's the wrong length
+            (`RowLengthError`) or has a field that can't be decoded or
+            converted (`RowValueError`): `'error'` raises the error,
+            `'warn'` logs it as a warning and skips the line, and
+            `'ignore'` skips the line.
+        **kwargs: `fields`, how to convert each field (from the factory;
+            by default every field is a string), and `encoding`, the
+            encoding of the fields' bytes (by default UTF-8).
+
+    Raises:
+        InitError: If `badlines` isn't one of those values.
+
+    Attributes:
+        Row: The namedtuple class of the rows.
+
+    Example:
+        ```python
+        factory = FixedFieldReaderFactory(('name', 6, 's'), ('age', 3, 'int'))
+        for row in factory.reader([b'Ada    36', b'Alan   41']):
+            print(row.name, row.age)
+        ```
     """
     def __init__(self, file, struct, names, wholeline, badlines='error',
                  **kwargs):
-        """@param file the file (iterable of lines) to read.
-        @param struct the struct instance for the fields.
-        @param names an iterable of field names. Names that aren't valid
-          identifiers (e.g. "358_cause_recode") or are repeated get
-          positional names in the namedtuple (e.g. "_39"); see
-          `collections.namedtuple`'s `rename` argument.
-        @param wholeline if true, throw an exception if the field
-          sizes do not comprise the entire line.
-        @param badlines one of 'error' (raise an exception), 'warn'
-          (print a warning and continue), and 'ignore' (silently
-          continue) to control behavior on processing malformed
-          records.
-        @param kwargs `fields` and `encoding`; see
-          `FixedFieldReaderBase`.
-
-        """
         super().__init__(file, struct, names, wholeline, badlines, **kwargs)
         self.Row = namedtuple('Row', self.names, rename=True)
 
     def __iter__(self):
+        """Yield a `Row` namedtuple of each line's fields.
+
+        Raises:
+            RowError: For a line that can't be read, if `badlines` is
+                `'error'`.
+        """
         for line in self._readlines():
             try:
                 yield self.Row._make(self._split(line))
@@ -214,28 +251,45 @@ class FixedFieldReader(FixedFieldReaderBase):
 
 
 class FixedFieldDictReader(FixedFieldReaderBase):
-    """Class for reading files with lines structured as fixed-width fields
-    and providing fields as dicts.
+    """Reads lines of fixed-width fields, giving each line as a dict.
 
+    Iterating over the reader gives a dict for each line, mapping the
+    fields' names to their values. Use it for names that aren't valid
+    identifiers; `FixedFieldReader`'s namedtuples are otherwise lighter.
+
+    Readers are usually made by `FixedFieldReaderFactory.reader`.
+
+    Args:
+        file: The lines to read, as `bytes`: a file opened in binary mode,
+            or any iterable of `bytes`. Line endings are ignored.
+        struct: A `struct.Struct` that splits a line into its fields: an
+            `s` format for each field, and `x` for bytes to skip.
+        names: The fields' names, in order.
+        wholeline: If true, a line must be exactly as long as the fields;
+            otherwise bytes after the last field are ignored.
+        badlines: What to do with a line that's the wrong length
+            (`RowLengthError`) or has a field that can't be decoded or
+            converted (`RowValueError`): `'error'` raises the error,
+            `'warn'` logs it as a warning and skips the line, and
+            `'ignore'` skips the line.
+        **kwargs: `fields`, how to convert each field (from the factory;
+            by default every field is a string), and `encoding`, the
+            encoding of the fields' bytes (by default UTF-8).
+
+    Raises:
+        InitError: If `badlines` isn't one of those values.
     """
     def __init__(self, file, struct, names, wholeline, badlines='error',
                  **kwargs):
-        """@param file the file (iterable of lines) to read.
-        @param struct the struct instance for the fields.
-        @param names an iterable of field names.
-        @param wholeline if true, throw an exception if the field
-          sizes do not comprise the entire line.
-        @param badlines one of 'error' (raise an exception), 'warn'
-          (print a warning and continue), and 'ignore' (silently
-          continue) to control behavior on processing malformed
-          records.
-        @param kwargs `fields` and `encoding`; see
-          `FixedFieldReaderBase`.
-
-        """
         super().__init__(file, struct, names, wholeline, badlines, **kwargs)
 
     def __iter__(self):
+        """Yield a dict of each line's fields.
+
+        Raises:
+            RowError: For a line that can't be read, if `badlines` is
+                `'error'`.
+        """
         for line in self._readlines():
             try:
                 yield dict(zip(self.names, self._split(line), strict=True))
@@ -249,36 +303,71 @@ class FixedFieldDictReader(FixedFieldReaderBase):
 
 
 class FixedFieldReaderFactory:
-    """Class for creating FixedFieldReaders from iterables of tuples
-    describing their fields.
+    """Describes lines' fixed-width fields, and makes readers for them.
 
+    Each field is described by a tuple of `(name, len, type)` or
+    `(name, len, type, na_values)`:
+
+    - `name` is the field's name.
+    - `len` is its width in bytes.
+    - `type` says how to read it:
+        - `'x'`: skip it (its name isn't used, so it can repeat);
+        - `'s'` or `'str'`: a string, with the padding stripped;
+        - `'int'`, `'float'` or `'decimal'` (`decimal.Decimal`);
+        - `'decimal:N'`: a `Decimal` whose digits have N implied decimal
+          places, e.g. `'decimal:2'` reads `12345` as 123.45;
+        - `'date:FORMAT'` or `'datetime:FORMAT'`: a `datetime.date` or
+          `datetime.datetime`, parsed by `strptime` with FORMAT, e.g.
+          `'date:%Y%m%d'`;
+        - a callable, called with the field's stripped text.
+
+      A blank field is `None`, unless it's a string, which is `''`.
+    - `na_values` (a string, or an iterable of strings) are values that
+      also mean missing, and are read as `None`, e.g. `'9'` for "not
+      available".
+
+    To describe fields by their positions instead, as record layouts
+    usually give them, use `from_positions`; to read them from a CSV
+    file, use `from_csv`.
+
+    Args:
+        *descriptors: The fields, in order, as tuples like those above.
+        separator: The number of bytes between fields (e.g. 1 if they're
+            separated by a space), which are skipped.
+
+    Attributes:
+        descriptors: The fields' `Descriptor`s, including skipped ones.
+        names: The names of the fields that are read (not skipped).
+        fields: How each of those fields is converted, for the readers.
+        struct: The `struct.Struct` that splits lines into fields.
+        fmtstring: Its format string.
+        separator: The number of bytes between fields.
+
+    Raises:
+        InitError: If a width isn't a positive integer, a type is unknown,
+            or `separator` isn't a non-negative integer.
+
+    Example:
+        ```python
+        import fixedfieldreader as ffr
+
+        factory = ffr.FixedFieldReaderFactory(
+            ('state', 2, 's'),
+            ('filler', 3, 'x'),
+            ('population', 9, 'int'),
+            ('rate', 6, 'decimal:3', '999999'),
+        )
+        with open('data.txt', 'rb') as file:
+            for row in factory.reader(file):
+                print(row.state, row.population, row.rate)
+        ```
     """
     Descriptor = namedtuple(
         'Descriptor', ['name', 'len', 'type', 'na_values'], defaults=[()])
+    Descriptor.__doc__ = """A field's description: `(name, len, type,
+    na_values)`, with `na_values` optional (by default, none)."""
 
     def __init__(self, *descriptors, separator=0):
-        """@param *descriptors tuples of (`name`, `len`, `type`) or
-             (`name`, `len`, `type`, `na_values`). `name` is the name
-             of the field. `len` is its width in bytes. `type` says how
-             to read it:
-             - "x": skip it (its name isn't used, so it can repeat);
-             - "s" or "str": a string, with the padding stripped;
-             - "int", "float" or "decimal" (`decimal.Decimal`);
-             - "decimal:N": a `Decimal` whose digits have N implied
-               decimal places, e.g. "decimal:2" reads "12345" as
-               123.45;
-             - "date:FORMAT" or "datetime:FORMAT": a `datetime.date`
-               or `datetime.datetime`, parsed with `strptime` and
-               FORMAT, e.g. "date:%Y%m%d";
-             - a callable, called with the field's stripped text.
-             A blank field is None, unless it's a string, which is ''.
-             `na_values` (a string, or an iterable of strings) are
-             values that also mean missing, and are read as None,
-             e.g. "9" for "not available".
-        @param separator the number of bytes between fields (e.g. 1
-             if fields are separated by a space), which are skipped.
-
-        """
         if (not isinstance(separator, int) or isinstance(separator, bool)
                 or separator < 0):
             raise InitError(
@@ -316,21 +405,34 @@ class FixedFieldReaderFactory:
 
     @classmethod
     def from_positions(cls, *fields):
-        """Make a factory from fields' positions, as record layouts
-        usually give them, rather than their widths.
+        """Make a factory from fields' positions rather than their widths.
 
-        @param *fields tuples of (`name`, `start`, `end`, `type`) or
-             (`name`, `start`, `end`, `type`, `na_values`), in order.
-             `start` and `end` are the field's first and last
-             positions, counted from 1 and inclusive, so a field in
-             positions 5-7 is 3 bytes wide. The bytes between fields
-             are skipped. `name`, `type` and `na_values` are as for
-             the constructor.
-        @return a `FixedFieldReaderFactory`.
-        @raise InitError if a field's positions aren't positive
-             integers, it ends before it starts, or it starts before
-             the previous field ends.
+        Record layouts usually give fields' first and last positions.
 
+        Args:
+            *fields: Tuples of `(name, start, end, type)` or `(name, start,
+                end, type, na_values)`, in order. `start` and `end` are the
+                field's first and last positions, counted from 1 and
+                inclusive, so a field in positions 5-7 is 3 bytes wide.
+                `name`, `type` and `na_values` are as for the constructor.
+                The bytes between fields are skipped.
+
+        Returns:
+            A `FixedFieldReaderFactory`.
+
+        Raises:
+            InitError: If a field's positions aren't positive integers, it
+                ends before it starts, or it starts before the previous
+                field ends.
+
+        Example:
+            ```python
+            factory = FixedFieldReaderFactory.from_positions(
+                ('resident_status', 20, 20, 's'),
+                ('education', 63, 63, 'int', '9'),
+                ('icd10', 146, 149, 's'),
+            )
+            ```
         """
         descriptors = []
         next_start = 1
@@ -360,24 +462,38 @@ class FixedFieldReaderFactory:
         """Make a factory from a spec in a CSV file.
 
         The CSV file has a header row naming its columns:
+
         - `name`: the field's name (required);
-        - `width`, or `start` and `end`: the field's width, or its
-          first and last positions (counted from 1, inclusive), as in
+        - `width`, or `start` and `end`: the field's width, or its first
+          and last positions (counted from 1, inclusive), as in
           `from_positions`;
         - `type`: the field's type, as for the constructor (optional;
-          blank means "s");
-        - `na_values`: values that mean missing, separated by "|"
+          blank means `'s'`);
+        - `na_values`: values that mean missing, separated by `|`
           (optional).
+
         Other columns (e.g. descriptions) are ignored.
 
-        @param file a path, or a text file opened with `newline=''`.
-        @param separator the number of bytes between fields, as for the
-             constructor (only with `width`).
-        @param types a dict mapping field names to types that override
-             the spec's, e.g. callables, which a CSV file can't hold.
-        @return a `FixedFieldReaderFactory`.
-        @raise InitError if the spec is malformed.
+        Args:
+            file: A path, or a text file opened with `newline=''`.
+            separator: The number of bytes between fields, as for the
+                constructor (only with `width`).
+            types: A dict mapping field names to types that override the
+                spec's, e.g. callables, which a CSV file can't hold.
 
+        Returns:
+            A `FixedFieldReaderFactory`.
+
+        Raises:
+            InitError: If the spec is malformed, or `types` names a field
+                that isn't in it.
+
+        Example:
+            ```python
+            factory = FixedFieldReaderFactory.from_csv(
+                'examples/pudb/2024/sf_ctf.csv', separator=1,
+                types={'rate_orig': float})
+            ```
         """
         if isinstance(file, (str, os.PathLike)):
             with open(file, newline='', encoding='utf-8') as f:
@@ -423,16 +539,28 @@ class FixedFieldReaderFactory:
 
     def reader(self, file, *, wholeline=False, usedict=False, badlines='error',
                encoding='utf-8'):
-        """@param wholeline if true, throw an exception if the field
-          sizes do not comprise the entire line.
-        @param usedict create a `FixedFieldDictReader` instead of a `FixedFieldReader`
-        @param badlines one of 'error' (raise an exception), 'warn'
-          (print a warning and continue), and 'ignore' (silently
-          continue) to control behavior on processing malformed
-          records: lines of the wrong length (`RowLengthError`), and
-          fields that can't be decoded or converted (`RowValueError`).
-        @param encoding the encoding of the file's fields, e.g.
-          "latin-1".
+        """Make a reader for a file's lines.
+
+        Args:
+            file: The lines to read, as `bytes`: a file opened in binary
+                mode, or any iterable of `bytes`.
+            wholeline: If true, a line must be exactly as long as the
+                fields; otherwise bytes after the last field are ignored.
+            usedict: If true, make a `FixedFieldDictReader`, which gives
+                dicts, instead of a `FixedFieldReader`, which gives
+                namedtuples.
+            badlines: What to do with a line that's the wrong length
+                (`RowLengthError`) or has a field that can't be decoded or
+                converted (`RowValueError`): `'error'` raises the error,
+                `'warn'` logs it as a warning and skips the line, and
+                `'ignore'` skips the line.
+            encoding: The encoding of the fields' bytes, e.g. `'latin-1'`.
+
+        Returns:
+            A `FixedFieldReader` or `FixedFieldDictReader`, to iterate over.
+
+        Raises:
+            InitError: If `badlines` isn't one of those values.
         """
         cls = FixedFieldDictReader if usedict else FixedFieldReader
         return cls(file, self.struct, self.names, wholeline, badlines,
