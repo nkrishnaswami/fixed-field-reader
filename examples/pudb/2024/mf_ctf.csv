@@ -1,0 +1,38 @@
+name,width,type,na_values,number,label
+enterprise,1,s,,1,Enterprise Flag
+record_num_mf_ctf,8,s,,2,Record Number
+state_fips,2,s,00,3,US Postal State Code
+cbsa_metro_code,5,s,,4,Metropolitan Statistical Area (MSA) Code
+county_fips,3,s,000,5,County - 2020 Census
+tract_2020,6,s,000000,6,Census Tract - 2020 Census
+tract_minority_pct,6,decimal,9999.0,7,2020 Census Tract - Percent Minority
+tract_income_med,6,int,999999,8,2020 Census Tract - Median Income
+ami_local,6,int,999999,9,Local Area Median Income
+tract_income_ratio,8,decimal,,10,Tract Income Ratio
+ami_hud,6,int,999999,11,Area Median Family Income (2024)
+upb_acq,9,int,999999999,12,Acquisition Unpaid Principal Balance (UPB)
+purpose_ctf,1,s,,13,Purpose of Loan
+seller_type_mf_ctf,1,s,,14,Type of Seller Institution
+fed_guarantee_ctf,1,s,,15,Federal Guarantee
+lien_status,1,s,4,16,Lien Status
+ltv,6,decimal,999.00,17,"Loan-to-Value Ratio (LTV) at Origination, or Combined LTV (CLTV) where available"
+same_year_acq,1,s,9,18,Date of Mortgage Note
+term_orig,3,int,999,19,Term of Mortgage at Origination
+units_num_cat,1,s,9,20,Number of Units
+rate_orig,6,decimal,99.000,21,Interest Rate at Origination
+upb_orig,9,int,999999999,22,Note Amount
+property_value,9,int,999999999,23,Property Value
+term_prepay_penalty,3,int,999,24,Prepayment Penalty Term
+balloon,1,s,9,25,Non-fully Amortizing Feature - Balloon
+io,1,s,9,26,Non-fully Amortizing Feature – Interest-only
+neg_am,1,s,9,27,Non-fully Amortizing Feature – Negative Amortization
+non_amort_other,1,s,9,28,Non-fully Amortizing Feature - Other
+afford_units_pct,3,int,999,29,Multifamily Affordable Units - Percent
+construct_method,1,s,9,30,Construction Method
+tract_rural,1,s,,31,Rural Census Tract
+county_lower_ms_delta,1,s,,32,Lower Mississippi Delta County
+county_mid_appalachia,1,s,,33,Middle Appalachia County
+county_persistent_poverty,1,s,,34,Persistent Poverty County
+area_concentrated_poverty,1,s,,35,Area of Concentrated Poverty
+area_high_opp,1,s,,36,High Opportunity Area
+tract_colonias,1,s,,37,Colonias Tract

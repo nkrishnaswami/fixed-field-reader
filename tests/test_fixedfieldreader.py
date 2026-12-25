@@ -1,7 +1,7 @@
 import logging
 from datetime import date, datetime
 from decimal import Decimal
-from io import BytesIO
+from io import BytesIO, StringIO
 
 import pytest
 
@@ -277,3 +277,94 @@ def test_readers_made_directly_read_strings():
     assert rows == output_tuples
     rows = list(ffr.FixedFieldDictReader(data(), layout, ['f2', 'f3'], False))
     assert rows == output_dicts
+
+
+# ---- Specs: separators, positions and CSV files
+
+def test_separator_skips_bytes_between_fields():
+    factory = ffr.FixedFieldReaderFactory(
+        ('a', 1, 'int'), ('b', 8, 's'), ('c', 1, 'x'), ('d', 2, 's'),
+        separator=1)
+    assert factory.struct.size == 1 + 8 + 1 + 2 + 3
+    row, = factory.reader([b'2 20000001 3 xy'], wholeline=True)
+    assert row == (2, '20000001', 'xy')
+
+
+@pytest.mark.parametrize('separator', [-1, 1.0, '1', True])
+def test_invalid_separator_raises(separator):
+    with pytest.raises(ffr.InitError, match='`separator`'):
+        ffr.FixedFieldReaderFactory(('a', 1, 's'), separator=separator)
+
+
+def test_from_positions_skips_gaps():
+    factory = ffr.FixedFieldReaderFactory.from_positions(
+        ('status', 3, 3, 'int'),
+        ('year', 5, 8, 'int', '9999'),
+        ('code', 9, 10, 's'),
+    )
+    assert factory.struct.size == 10
+    rows = list(factory.reader([b'xx1-2016AB', b'xx299999  '], wholeline=True))
+    assert rows == [(1, 2016, 'AB'), (2, None, '')]
+    assert rows[0]._fields == ('status', 'year', 'code')
+
+
+@pytest.mark.parametrize(('fields', 'match'), [
+    ([('a', 0, 1, 's')], 'positions 0-1; they must be positive integers'),
+    ([('a', 1, 2.0, 's')], 'must be positive integers'),
+    ([('a', True, 2, 's')], 'must be positive integers'),
+    ([('a', 3, 2, 's')], 'ends \\(at 2\\) before it starts \\(at 3\\)'),
+    ([('a', 1, 4, 's'), ('b', 4, 5, 's')],
+     'field "b" starts at 4, before the previous field ends \\(at 4\\)'),
+])
+def test_from_positions_invalid_raises(fields, match):
+    with pytest.raises(ffr.InitError, match=match):
+        ffr.FixedFieldReaderFactory.from_positions(*fields)
+
+
+def test_from_csv_with_widths(tmp_path):
+    spec = tmp_path / 'spec.csv'
+    spec.write_text(
+        'name,width,type,na_values,description\n'
+        'enterprise,1,int,,Fannie Mae or Freddie Mac\n'
+        'record,8,,,"Record number, sequential"\n'
+        'minority,1,int,9,Tract minority category\n'
+        'rate,6,decimal,999.00|99.000,Rate\n',
+        encoding='utf-8')
+    for source in (spec, str(spec)):
+        factory = ffr.FixedFieldReaderFactory.from_csv(source, separator=1)
+        rows = list(factory.reader(
+            [b'1 10000001 9 999.00', b'2 20000001 1 4.2500'], wholeline=True))
+        assert rows == [
+            (1, '10000001', None, None),
+            (2, '20000001', 1, Decimal('4.2500')),
+        ]
+        assert rows[0]._fields == ('enterprise', 'record', 'minority', 'rate')
+
+
+def test_from_csv_with_positions_and_types():
+    spec = StringIO(
+        'start,end,name\n'
+        '3,3,status\n'
+        '5,14,conditions\n')
+    factory = ffr.FixedFieldReaderFactory.from_csv(
+        spec, types={'conditions': str.split})
+    row, = factory.reader([b'xx1 A01 B02   '])
+    assert row == ('1', ['A01', 'B02'])
+
+
+@pytest.mark.parametrize(('text', 'kwargs', 'match'), [
+    ('width,type\n1,s\n', {}, 'no "name" column'),
+    ('', {}, 'no "name" column'),
+    ('name,type\na,s\n', {}, 'needs a "width" column'),
+    ('name,start\na,1\n', {}, 'needs a "width" column'),
+    ('name,start,end\na,1,2\n', {'separator': 1}, 'only applies to specs with widths'),
+    ('name,width\na,x\n', {}, 'line 2 of the spec \\(field "a"\\)'),
+    ('name,start,end\na,1,\n', {}, 'line 2 of the spec \\(field "a"\\)'),
+    ('name,width\na,1\n', {'types': {'b': int, 'c': int}},
+     'not in the spec: b, c'),
+    ('name,width,type\na,1,bogus\n', {}, 'field "a" has type'),
+    ('name,start,end\na,2,1\n', {}, 'ends \\(at 1\\) before it starts'),
+])
+def test_from_csv_invalid_raises(text, kwargs, match):
+    with pytest.raises(ffr.InitError, match=match):
+        ffr.FixedFieldReaderFactory.from_csv(StringIO(text), **kwargs)

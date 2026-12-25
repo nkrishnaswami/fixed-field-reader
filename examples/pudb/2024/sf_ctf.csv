@@ -1,0 +1,65 @@
+name,width,type,na_values,number,label
+enterprise,1,s,,1,Enterprise Flag
+record_num_sf_ctf,8,s,,2,Record Number
+state_fips,2,s,00,3,US Postal State Code
+cbsa_metro_code,5,s,,4,Metropolitan Statistical Area (MSA) Code
+county_fips,3,s,000,5,County - 2020 Census
+tract_2020,6,s,000000,6,Census Tract - 2020 Census
+tract_minority_pct,6,decimal,9999.0,7,2020 Census Tract - Percent Minority
+tract_income_med,6,int,999999,8,2020 Census Tract - Median Income
+ami_local,6,int,999999,9,Local Area Median Income
+tract_income_ratio,8,decimal,,10,Tract Income Ratio
+income_annual,9,int,999999999,11,Borrower’s (or Borrowers’) Annual Income
+ami_hud,6,int,999999,12,Area Median Family Income (2024)
+income_ratio,8,decimal,9999.000,13,Borrower Income Ratio
+upb_acq,9,int,999999999,14,Acquisition Unpaid Principal Balance (UPB)
+purpose_ctf,1,s,9,15,Purpose of Loan
+fed_guarantee_ctf,1,s,,16,Federal Guarantee
+borr_num,2,s,99,17,Number of Borrowers
+fthb,1,s,9,18,First-Time Home Buyer
+race1_borr,1,s,7|9,19,Borrower Race
+race2_borr,1,s,7|9,20,Borrower Race
+race3_borr,1,s,7|9,21,Borrower Race
+race4_borr,1,s,7|9,22,Borrower Race
+race5_borr,1,s,7|9,23,Borrower Race
+ethnicity_borr,1,s,4|9,24,Borrower Ethnicity
+race1_coborr,1,s,7|9,25,Co-Borrower Race or National Origin 1-5
+race2_coborr,1,s,7|9,26,Co-Borrower Race or National Origin 1-5
+race3_coborr,1,s,7|9,27,Co-Borrower Race or National Origin 1-5
+race4_coborr,1,s,7|9,28,Co-Borrower Race or National Origin 1-5
+race5_coborr,1,s,7|9,29,Co-Borrower Race or National Origin 1-5
+ethnicity_coborr,1,s,4|9,30,Co-Borrower Ethnicity
+sex_borr,1,s,4|9,31,Borrower Sex
+sex_coborr,1,s,4|9,32,Co-Borrower Sex
+age_borr_cat,1,s,,33,Age of Borrower
+age_coborr_cat,1,s,,34,Age of Co-Borrower
+occupancy_sf_ctf,1,s,9,35,Occupancy Code
+rate_spread,5,decimal,,36,Rate Spread
+hoepa,1,s,9,37,HOEPA Status
+property_type,1,s,9,38,Property Type
+lien_status,1,s,4,39,Lien Status
+age_borr_62_cat,1,s,9,40,Borrower Age 62 or older
+age_coborr_62_cat,1,s,9,41,Co-Borrower Age 62 or older
+ltv,6,decimal,999.00,42,"Loan-to-Value Ratio (LTV) at Origination, or Combined LTV (CLTV) where available"
+same_year_acq,1,s,9,43,Date of Mortgage Note
+term_orig,3,int,999,44,Term of Mortgage at Origination
+units_num,1,s,,45,Number of Units
+rate_orig,6,decimal,99.000,46,Interest Rate at Origination
+upb_orig,9,int,999999999,47,Note Amount
+preapproval,1,s,,48,Preapproval
+channel_apply,1,s,,49,Application Channel
+aus,1,s,,50,Automated Underwriting System (AUS) Name
+score_borr_model,2,s,9|99,51,Credit Score Model - Borrower
+score_coborr_model,2,s,9|99,52,Credit Score Model - Co- Borrower
+dti_cat,2,s,99,53,Debt-to-Income (DTI) Ratio
+points,6,int,999999,54,Discount Points
+period_intro_rate,3,int,999,55,Introductory Rate Period
+mh_land_interest,1,s,5|9,56,Manufactured Home – Land Property Interest
+property_value,9,int,999999999,57,Property Value
+tract_rural,1,s,,58,Rural Census Tract
+county_lower_ms_delta,1,s,,59,Lower Mississippi Delta County
+county_mid_appalachia,1,s,,60,Middle Appalachia County
+county_persistent_poverty,1,s,,61,Persistent Poverty County
+area_concentrated_poverty,1,s,,62,Area of Concentrated Poverty
+area_high_opp,1,s,,63,High Opportunity Area
+tract_colonias,1,s,,64,Colonias Tract

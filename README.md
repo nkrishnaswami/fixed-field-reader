@@ -55,6 +55,48 @@ available".
 - **Malformed lines:** a line of the wrong length raises a `RowLengthError`, and a field that can't be decoded or converted raises a `RowValueError` (with its `field` and `value`). `badlines` says what to do with such lines: `'error'` (the default) raises, `'warn'` logs a warning and skips the line, and `'ignore'` skips it silently.
 - **Encoding:** fields are decoded as UTF-8; pass e.g. `encoding='latin-1'` to `reader` for other files.
 
+### Specs
+Record layouts usually give fields' positions rather than widths. Give
+`from_positions` each field's first and last positions (counted from 1,
+inclusive), and the bytes between fields are skipped:
+
+```python
+factory = ffr.FixedFieldReaderFactory.from_positions(
+    ('resident_status', 20, 20, 's'),
+    ('sex', 69, 69, 's'),
+    ('data_year', 102, 105, 'int'),
+)
+```
+
+For files whose fields are separated by spaces, pass `separator=1`.
+
+A spec can also be a CSV file, with a header row naming its columns: `name`;
+`width`, or `start` and `end`; and optionally `type` (blank means `'s'`) and
+`na_values` (separated by `|`). Other columns are ignored, so the spec can
+document its fields too:
+
+```python
+factory = ffr.FixedFieldReaderFactory.from_csv(
+    'spec.csv', separator=1, types={'conditions': str.split})
+```
+
+`types` overrides fields' types, for callables, which a CSV file can't hold.
+
+[`examples/pudb_spec.py`](https://github.com/nkrishnaswami/fixed-field-reader/blob/master/examples/pudb_spec.py)
+makes CSV specs from the data dictionary of FHFA's
+[Enterprise Public Use Database](https://www.fhfa.gov/data/pudb) (2024
+and later), including each field's missing-value codes and whether it's a
+decimal or an integer amount. The specs for the 2024 release are in
+[`examples/pudb/2024`](https://github.com/nkrishnaswami/fixed-field-reader/tree/master/examples/pudb/2024):
+
+```python
+factory = ffr.FixedFieldReaderFactory.from_csv(
+    'examples/pudb/2024/sf_ctf.csv', separator=1)
+with open('fnma_sf2024c_loans.txt', 'rb') as file:
+    for row in factory.reader(file, wholeline=True):
+        ...
+```
+
 For a worked example on CDC mortality data, see
 [examples.ipynb](https://github.com/nkrishnaswami/fixed-field-reader/blob/master/examples/examples.ipynb).
 

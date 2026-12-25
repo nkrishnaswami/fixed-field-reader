@@ -1,0 +1,17 @@
+name,width,type,na_values,number,label
+enterprise,1,s,,1,Enterprise Flag
+record_num_sf_nfc,8,s,,2,Record Number
+tract_minority_cat,1,s,9,3,2020 Census Tract - Percent Minority
+tract_income_cat,1,s,9,4,Tract Income Ratio
+income_cat,1,s,9,5,Borrower Income Ratio
+ltv_cat,1,s,9,6,"Loan-to-Value Ratio (LTV) at Origination, or Combined LTV (CLTV) where available"
+purpose_sf_nfc,1,s,,7,Purpose of Loan
+fed_guarantee_sf_nfc,1,s,,8,Federal Guarantee
+score_cat,1,s,9,9,Credit Score
+product,1,s,9,10,Product Type
+purchase_price,9,int,999999999,11,Purchase Price
+rate_orig_cat,2,s,99,12,Interest Rate at Origination
+term_orig_cat,1,s,9,13,Term of Mortgage at Origination
+term_amort_cat,1,s,9,14,Amortization Term
+portfolio,1,s,,15,Portfolio Flag
+repurchased_pct,6,decimal,9999.0,16,Percent Repurchased

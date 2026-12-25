@@ -1,0 +1,16 @@
+name,width,type,na_values,number,label
+enterprise,1,s,,1,Enterprise Flag
+record_num_sf_nfa,8,s,,2,Record Number
+metro,1,s,,3,Metropolitan Statistical Area (MSA) Code
+tract_minority_cat,1,s,9,4,2020 Census Tract - Percent Minority
+tract_income_cat,1,s,9,5,Tract Income Ratio
+income_cat,1,s,9,6,Borrower Income Ratio
+ltv_cat,1,s,9,7,"Loan-to-Value Ratio (LTV) at Origination, or Combined LTV (CLTV) where available"
+purpose_sf_nfa,1,s,9,8,Purpose of Loan
+fed_guarantee_sf_nfa,1,s,,9,Federal Guarantee
+race_ethnicity_borr,1,s,9,10,"Borrower Race or National Origin, and Ethnicity"
+race_ethnicity_coborr,1,s,9,11,"Co-Borrower Race or National Origin, and Ethnicity"
+sex_borr,1,s,4|9,12,Borrower Sex
+sex_coborr,1,s,4|9,13,Co-Borrower Sex
+units_num,1,s,,14,Number of Units
+afford_sf,1,s,9|0,15,Unit - Affordability Category
