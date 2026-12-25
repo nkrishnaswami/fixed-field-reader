@@ -108,7 +108,8 @@ record layout PDF. The specs for 2016 and 2020 are in
 factory = ffr.FixedFieldReaderFactory.from_csv('examples/cdc/mort2020.csv')
 ```
 
-For a worked example on CDC mortality data, see
+For worked examples on CDC mortality and FHFA PUDB data, covering positions,
+CSV specs, separators, every type, missing values, errors and encodings, see
 [examples.ipynb](https://github.com/nkrishnaswami/fixed-field-reader/blob/main/examples/examples.ipynb).
 
 ## Development

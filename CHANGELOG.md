@@ -51,7 +51,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `badlines='warn'` logs with `logger.warning` rather than the deprecated
   `logger.warn`.
 - The example notebook's field layout matches the 2016 mortality file it
-  reads. It used an older layout, so most fields were misaligned.
+  reads. It used an older layout, so most fields were misaligned. It now
+  also demonstrates positions, CSV specs, separators (on a PUDB sample),
+  every field type, missing values, errors and encodings.
 
 ## [1.0.0] - 2019-03-17
 

@@ -368,3 +368,13 @@ def test_from_csv_with_positions_and_types():
 def test_from_csv_invalid_raises(text, kwargs, match):
     with pytest.raises(ffr.InitError, match=match):
         ffr.FixedFieldReaderFactory.from_csv(StringIO(text), **kwargs)
+
+
+@pytest.mark.parametrize('type', ['decimal', 'decimal:2'])
+def test_bad_decimal_message(type):
+    factory = ffr.FixedFieldReaderFactory(('price', 3, type))
+    with pytest.raises(ffr.RowValueError) as info:
+        list(factory.reader([b'1x2']))
+    assert str(info.value) == (
+        "Error at line 1: field 'price', value '1x2': can't convert it: "
+        'not a valid decimal number')

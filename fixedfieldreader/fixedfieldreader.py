@@ -23,7 +23,7 @@ import os
 import struct
 from collections import namedtuple
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from .error import Error, InitError, RowLengthError, RowValueError
 
@@ -166,9 +166,12 @@ class FixedFieldReaderBase:
         try:
             return field.convert(text)
         except (ValueError, TypeError, ArithmeticError) as error:
+            # decimal's own message is a list of signal classes.
+            reason = ('not a valid decimal number'
+                      if isinstance(error, InvalidOperation) else error)
             raise RowValueError(
                 self.line_num, field.name, text,
-                f'can\'t convert it: {error}') from error
+                f'can\'t convert it: {reason}') from error
 
 
 class FixedFieldReader(FixedFieldReaderBase):
