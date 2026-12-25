@@ -16,10 +16,8 @@ pip install fixedfieldreader
 It requires Python 3.11 or newer, and has no dependencies.
 
 ## Usage
-Describe each field as a `(name, width, type)` tuple, where `type` is a
-[`struct`](https://docs.python.org/3/library/struct.html) format character:
-`s` for a field to read, or `x` for one to skip. Then make readers for files
-opened in binary mode (or any iterable of `bytes` lines):
+Describe each field as a `(name, width, type)` tuple, then make readers for
+files opened in binary mode (or any iterable of `bytes` lines):
 
 ```python
 import fixedfieldreader as ffr
@@ -27,18 +25,35 @@ import fixedfieldreader as ffr
 factory = ffr.FixedFieldReaderFactory(
     ('reserved', 2, 'x'),
     ('name', 5, 's'),
-    ('count', 3, 's'),
+    ('count', 3, 'int', '999'),
+    ('price', 7, 'decimal:2'),
+    ('sold', 8, 'date:%Y%m%d'),
 )
 with open('data.txt', 'rb') as file:
     for row in factory.reader(file):
-        print(row.name, row.count)
+        print(row.name, row.count, row.price, row.sold)
 ```
 
-Fields come back as strings with the padding stripped.
+A field's `type` is one of:
+
+| Type | Value |
+| --- | --- |
+| `'x'` | skipped (its name isn't used, so it can repeat) |
+| `'s'` or `'str'` | a string, with the padding stripped |
+| `'int'`, `'float'` or `'decimal'` | an `int`, `float` or `decimal.Decimal` |
+| `'decimal:N'` | a `Decimal` with N implied decimal places: `'decimal:2'` reads `0012345` as `123.45` |
+| `'date:FORMAT'`, `'datetime:FORMAT'` | a `datetime.date` or `datetime` parsed with [`strptime`](https://docs.python.org/3/library/datetime.html#format-codes) |
+| a callable | whatever it returns, given the field's stripped text (e.g. `str.split`) |
+
+A blank field is `None`, unless it's a string, which is `''`. An optional
+fourth element gives values (a string or a list of strings) that also mean
+missing and are read as `None`, such as `'999'` above or `'9'` for "not
+available".
 - **Rows:** by default each row is a namedtuple. With `usedict=True` it's a dict instead.
 - **Field names:** names that aren't valid identifiers, or that repeat, get positional names in the namedtuple (e.g. `_0`).
 - **Line length:** with `wholeline=True`, a line whose length isn't exactly the total width of the fields is an error. By default, longer lines are allowed and the extra bytes ignored.
-- **Malformed lines:** `badlines` says what to do with them: `'error'` (the default) raises a `RowLengthError`, `'warn'` logs a warning and skips the line, and `'ignore'` skips it silently.
+- **Malformed lines:** a line of the wrong length raises a `RowLengthError`, and a field that can't be decoded or converted raises a `RowValueError` (with its `field` and `value`). `badlines` says what to do with such lines: `'error'` (the default) raises, `'warn'` logs a warning and skips the line, and `'ignore'` skips it silently.
+- **Encoding:** fields are decoded as UTF-8; pass e.g. `encoding='latin-1'` to `reader` for other files.
 
 For a worked example on CDC mortality data, see
 [examples.ipynb](https://github.com/nkrishnaswami/fixed-field-reader/blob/master/examples/examples.ipynb).

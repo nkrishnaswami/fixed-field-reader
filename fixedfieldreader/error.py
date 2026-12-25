@@ -15,6 +15,13 @@ class RowLengthError(RowError):
         self.act_len = act_len
     
 
+class RowValueError(RowError):
+    def __init__(self, line_num, field, value, msg):
+        super().__init__(line_num, f"field {field!r}, value {value!r}: {msg}")
+        self.field = field
+        self.value = value
+
+
 class InitError(Error):
     def __init__(self, msg):
         super().__init__(f"Initialization Error: {msg}")
