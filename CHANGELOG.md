@@ -17,6 +17,15 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   It follows `badlines`, like `RowLengthError`.
 - `reader(..., encoding=...)` for files that aren't UTF-8. Undecodable
   bytes used to raise an uncaught `UnicodeDecodeError`.
+- `FixedFieldReaderFactory(..., separator=N)` skips N bytes between
+  fields, for files whose fields are separated by spaces.
+- `FixedFieldReaderFactory.from_positions` takes fields' first and last
+  positions, as record layouts give them, and skips the gaps.
+- `FixedFieldReaderFactory.from_csv` reads a spec from a CSV file, with
+  widths or positions, types and missing values.
+- `examples/pudb_spec.py` makes CSV specs from FHFA Enterprise Public Use
+  Database data dictionaries (2024 and later), and `examples/pudb/2024`
+  has the specs for the 2024 release.
 
 ### Changed
 - A field type other than those above, or a width that isn't a positive

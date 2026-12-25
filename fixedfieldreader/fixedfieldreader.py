@@ -17,7 +17,9 @@
 fixed-width fields and a factory for creating them.
 
 """
+import csv
 import logging
+import os
 import struct
 from collections import namedtuple
 from datetime import datetime
@@ -251,7 +253,7 @@ class FixedFieldReaderFactory:
     Descriptor = namedtuple(
         'Descriptor', ['name', 'len', 'type', 'na_values'], defaults=[()])
 
-    def __init__(self, *descriptors):
+    def __init__(self, *descriptors, separator=0):
         """@param *descriptors tuples of (`name`, `len`, `type`) or
              (`name`, `len`, `type`, `na_values`). `name` is the name
              of the field. `len` is its width in bytes. `type` says how
@@ -270,8 +272,16 @@ class FixedFieldReaderFactory:
              `na_values` (a string, or an iterable of strings) are
              values that also mean missing, and are read as None,
              e.g. "9" for "not available".
+        @param separator the number of bytes between fields (e.g. 1
+             if fields are separated by a space), which are skipped.
 
         """
+        if (not isinstance(separator, int) or isinstance(separator, bool)
+                or separator < 0):
+            raise InitError(
+                f'`separator` is {separator!r}; it must be a non-negative '
+                'integer')
+        self.separator = separator
         self.descriptors = [
             self.Descriptor(*descriptor) for descriptor in descriptors
         ]
@@ -295,10 +305,118 @@ class FixedFieldReaderFactory:
                 _converter(descriptor.name, descriptor.type),
                 frozenset(na_values)))
             formats.append(f'{descriptor.len}s')
-        self.fmtstring = ' '.join(formats)
+        joiner = f' {separator}x ' if separator else ' '
+        self.fmtstring = joiner.join(formats)
         self.struct = struct.Struct(self.fmtstring)
         self.fields = fields
         self.names = [field.name for field in fields]
+
+    @classmethod
+    def from_positions(cls, *fields):
+        """Make a factory from fields' positions, as record layouts
+        usually give them, rather than their widths.
+
+        @param *fields tuples of (`name`, `start`, `end`, `type`) or
+             (`name`, `start`, `end`, `type`, `na_values`), in order.
+             `start` and `end` are the field's first and last
+             positions, counted from 1 and inclusive, so a field in
+             positions 5-7 is 3 bytes wide. The bytes between fields
+             are skipped. `name`, `type` and `na_values` are as for
+             the constructor.
+        @return a `FixedFieldReaderFactory`.
+        @raise InitError if a field's positions aren't positive
+             integers, it ends before it starts, or it starts before
+             the previous field ends.
+
+        """
+        descriptors = []
+        next_start = 1
+        for name, start, end, *rest in fields:
+            for value in (start, end):
+                if (not isinstance(value, int) or isinstance(value, bool)
+                        or value < 1):
+                    raise InitError(
+                        f'field "{name}" has positions {start!r}-{end!r}; '
+                        'they must be positive integers')
+            if end < start:
+                raise InitError(
+                    f'field "{name}" ends (at {end}) before it starts '
+                    f'(at {start})')
+            if start < next_start:
+                raise InitError(
+                    f'field "{name}" starts at {start}, before the previous '
+                    f'field ends (at {next_start - 1})')
+            if start > next_start:
+                descriptors.append(('', start - next_start, 'x'))
+            descriptors.append((name, end - start + 1, *rest))
+            next_start = end + 1
+        return cls(*descriptors)
+
+    @classmethod
+    def from_csv(cls, file, *, separator=0, types=None):
+        """Make a factory from a spec in a CSV file.
+
+        The CSV file has a header row naming its columns:
+        - `name`: the field's name (required);
+        - `width`, or `start` and `end`: the field's width, or its
+          first and last positions (counted from 1, inclusive), as in
+          `from_positions`;
+        - `type`: the field's type, as for the constructor (optional;
+          blank means "s");
+        - `na_values`: values that mean missing, separated by "|"
+          (optional).
+        Other columns (e.g. descriptions) are ignored.
+
+        @param file a path, or a text file opened with `newline=''`.
+        @param separator the number of bytes between fields, as for the
+             constructor (only with `width`).
+        @param types a dict mapping field names to types that override
+             the spec's, e.g. callables, which a CSV file can't hold.
+        @return a `FixedFieldReaderFactory`.
+        @raise InitError if the spec is malformed.
+
+        """
+        if isinstance(file, (str, os.PathLike)):
+            with open(file, newline='', encoding='utf-8') as f:
+                return cls.from_csv(f, separator=separator, types=types)
+        types = dict(types or {})
+        reader = csv.DictReader(file)
+        columns = set(reader.fieldnames or ())
+        if 'name' not in columns:
+            raise InitError('the spec has no "name" column')
+        by_position = {'start', 'end'} <= columns
+        if not by_position and 'width' not in columns:
+            raise InitError(
+                'the spec needs a "width" column, or "start" and "end" '
+                'columns')
+        if by_position and separator:
+            raise InitError('`separator` only applies to specs with widths')
+        rows = []
+        for line_num, row in enumerate(reader, 2):
+            name = row['name']
+            type = types.pop(name, None) or (row.get('type') or '').strip() or 's'
+            na_values = [
+                value.strip()
+                for value in (row.get('na_values') or '').split('|')
+                if value.strip()
+            ]
+            try:
+                if by_position:
+                    position = (int(row['start']), int(row['end']))
+                else:
+                    position = (int(row['width']),)
+            except (TypeError, ValueError) as error:
+                raise InitError(
+                    f'line {line_num} of the spec (field "{name}"): {error}'
+                ) from error
+            rows.append((name, *position, type, na_values))
+        if types:
+            raise InitError(
+                '`types` names fields that are not in the spec: '
+                + ', '.join(sorted(types)))
+        if by_position:
+            return cls.from_positions(*rows)
+        return cls(*rows, separator=separator)
 
     def reader(self, file, *, wholeline=False, usedict=False, badlines='error',
                encoding='utf-8'):

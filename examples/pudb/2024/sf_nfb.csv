@@ -1,0 +1,19 @@
+name,width,type,na_values,number,label
+enterprise,1,s,,1,Enterprise Flag
+record_num_sf_nfb,8,s,,2,Record Number
+metro,1,s,,3,Metropolitan Statistical Area (MSA) Code
+tract_minority_cat,1,s,9,4,2020 Census Tract - Percent Minority
+tract_income_cat,1,s,9,5,Tract Income Ratio
+income_cat,1,s,9,6,Borrower Income Ratio or Rent Affordability Category
+same_year_acq,1,s,9,7,Date of Mortgage Note
+purpose_sf_nfb,1,s,9,8,Purpose of Loan
+fed_guarantee_sf_nfb,1,s,,9,Federal Guarantee
+seller_type_sf_nfb,1,s,,10,Type of Seller Institution
+race_ethnicity_borr,1,s,9,11,"Borrower Race or National Origin, and Ethnicity"
+race_ethnicity_coborr,1,s,9,12,"Co-Borrower Race or National Origin, and Ethnicity"
+sex_borr,1,s,4|9,13,Borrower Sex
+sex_coborr,1,s,4|9,14,Co-Borrower Sex
+occupancy_sf_nfb,1,s,9,15,Occupancy Code
+units_num,1,s,,16,Number of Units
+unit_own_occ,1,s,,17,Unit - Owner Occupied
+afford_sf,1,s,9|0,18,Unit - Affordability Category

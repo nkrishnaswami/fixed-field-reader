@@ -1,0 +1,11 @@
+name,width,type,na_values,number,label
+enterprise,1,s,,1,Enterprise Flag
+record_num_mf_nf,8,s,,2,Record Number
+tract_minority_cat,1,s,9,3,2020 Census Tract - Percent Minority
+tract_income_cat,1,s,9,4,Tract Income Ratio
+afford_mf,1,s,8|0,5,Affordability Category
+same_year_acq,1,s,9,6,Date of Mortgage Note
+purpose_mf_nf,1,s,9,7,Purpose of Loan
+seller_type_mf_nf,1,s,,8,Type of Seller Institution
+fed_guarantee_mf_nf,1,s,9,9,Federal Guarantee
+units_num_cat,1,s,9,10,Total Number of Units
