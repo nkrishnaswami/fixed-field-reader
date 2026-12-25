@@ -97,6 +97,17 @@ with open('fnma_sf2024c_loans.txt', 'rb') as file:
         ...
 ```
 
+Similarly,
+[`examples/cdc_mortality_spec.py`](https://github.com/nkrishnaswami/fixed-field-reader/blob/main/examples/cdc_mortality_spec.py)
+makes a CSV spec, with positions, from an NCHS
+[mortality multiple cause-of-death](https://www.cdc.gov/nchs/nvss/mortality_public_use_data.htm)
+record layout PDF. The specs for 2016 and 2020 are in
+[`examples/cdc`](https://github.com/nkrishnaswami/fixed-field-reader/tree/main/examples/cdc):
+
+```python
+factory = ffr.FixedFieldReaderFactory.from_csv('examples/cdc/mort2020.csv')
+```
+
 For a worked example on CDC mortality data, see
 [examples.ipynb](https://github.com/nkrishnaswami/fixed-field-reader/blob/main/examples/examples.ipynb).
 

@@ -1,0 +1,77 @@
+name,start,end,type,na_values,item
+resident_status,20,20,s,,Resident Status
+education_1989_revision,61,62,s,99,Education (1989 revision)
+education_2003_revision,63,63,s,9,Education (2003 revision)
+education_reporting_flag,64,64,s,,Education reporting flag
+month_of_death,65,66,s,,Month of Death
+sex,69,69,s,,Sex
+detail_age,70,73,s,,Detail Age
+age_substitution_flag,74,74,s,,Age Substitution Flag
+age_recode_52,75,76,s,52,Age Recode 52
+age_recode_27,77,78,s,27,Age Recode 27
+age_recode_12,79,80,s,12,Age Recode 12
+infant_age_recode_22,81,82,s,,Infant Age Recode 22
+place_of_death_and_decedents_status,83,83,s,9,Place of Death and Decedent’s Status
+marital_status,84,84,s,U,Marital Status
+day_of_week_of_death,85,85,s,9,Day of Week of Death
+current_data_year,102,105,s,,Current Data Year
+injury_at_work,106,106,s,U,Injury at Work
+manner_of_death,107,107,s,,Manner of Death
+method_of_disposition,108,108,s,U,Method of Disposition
+autopsy,109,109,s,U,Autopsy
+activity_code,144,144,s,,Activity Code
+place_of_injury_for_causes_w00_y34,145,145,s,,"Place of Injury for Causes W00-Y34, except Y06.- and Y07.-"
+icd_code_10_revision,146,149,s,,ICD Code (10th Revision)
+cause_recode_358,150,152,s,,358 Cause Recode
+cause_recode_113,154,156,s,,113 Cause Recode
+infant_cause_recode_130,157,159,s,,130 Infant Cause Recode
+cause_recode_39,160,161,s,,39 Cause Recode
+number_of_entity_axis_conditions,163,164,s,,Number of Entity-Axis Conditions
+entity_axis_conditions_1,165,171,s,,1st Condition
+entity_axis_conditions_2,172,178,s,,2nd Condition
+entity_axis_conditions_3,179,185,s,,3rd Condition
+entity_axis_conditions_4,186,192,s,,4th Condition
+entity_axis_conditions_5,193,199,s,,5th Condition
+entity_axis_conditions_6,200,206,s,,6th Condition
+entity_axis_conditions_7,207,213,s,,7th Condition
+entity_axis_conditions_8,214,220,s,,8th Condition
+entity_axis_conditions_9,221,227,s,,9th Condition
+entity_axis_conditions_10,228,234,s,,10th Condition
+entity_axis_conditions_11,235,241,s,,11th Condition
+entity_axis_conditions_12,242,248,s,,12th Condition
+entity_axis_conditions_13,249,255,s,,13th Condition
+entity_axis_conditions_14,256,262,s,,14th Condition
+entity_axis_conditions_15,263,269,s,,15th Condition
+entity_axis_conditions_16,270,276,s,,16th Condition
+entity_axis_conditions_17,277,283,s,,17th Condition
+entity_axis_conditions_18,284,290,s,,18th Condition
+entity_axis_conditions_19,291,297,s,,19th Condition
+entity_axis_conditions_20,298,304,s,,20th Condition
+number_of_record_axis_conditions,341,342,s,,Number of Record-Axis Conditions
+record_axis_conditions_1,344,348,s,,1st Condition
+record_axis_conditions_2,349,353,s,,2nd Condition
+record_axis_conditions_3,354,358,s,,3rd Condition
+record_axis_conditions_4,359,363,s,,4th Condition
+record_axis_conditions_5,364,368,s,,5th Condition
+record_axis_conditions_6,369,373,s,,6th Condition
+record_axis_conditions_7,374,378,s,,7th Condition
+record_axis_conditions_8,379,383,s,,8th Condition
+record_axis_conditions_9,384,388,s,,9th Condition
+record_axis_conditions_10,389,393,s,,10th Condition
+record_axis_conditions_11,394,398,s,,11th Condition
+record_axis_conditions_12,399,403,s,,12th Condition
+record_axis_conditions_13,404,408,s,,13th Condition
+record_axis_conditions_14,409,413,s,,14th Condition
+record_axis_conditions_15,414,418,s,,15th Condition
+record_axis_conditions_16,419,423,s,,16th Condition
+record_axis_conditions_17,424,428,s,,17th Condition
+record_axis_conditions_18,429,433,s,,18th Condition
+record_axis_conditions_19,434,438,s,,19th Condition
+record_axis_conditions_20,439,443,s,,20th Condition
+race,445,446,s,,Race
+bridged_race_flag,447,447,s,,Bridged Race Flag
+race_imputation_flag,448,448,s,,Race Imputation Flag
+race_recode_3,449,449,s,,Race Recode 3
+race_recode_5,450,450,s,,Race Recode 5
+hispanic_origin,484,486,s,996|997|998|999,Hispanic Origin
+hispanic_origin_race_recode,488,488,s,9,Hispanic Origin/Race Recode

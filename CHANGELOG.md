@@ -26,6 +26,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `examples/pudb_spec.py` makes CSV specs from FHFA Enterprise Public Use
   Database data dictionaries (2024 and later), and `examples/pudb/2024`
   has the specs for the 2024 release.
+- `examples/cdc_mortality_spec.py` makes CSV specs from NCHS mortality
+  multiple cause-of-death record layouts, and `examples/cdc` has the specs
+  for 2016 and 2020.
 
 ### Changed
 - A field type other than those above, or a width that isn't a positive
