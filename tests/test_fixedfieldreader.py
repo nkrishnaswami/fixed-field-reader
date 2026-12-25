@@ -1,5 +1,5 @@
-from io import BytesIO
 import logging
+from io import BytesIO
 
 import pytest
 
@@ -89,7 +89,7 @@ def test_short_line_raises(usedict):
 
 def test_errors_are_exceptions():
     assert issubclass(ffr.Error, Exception)
-    with pytest.raises(Exception):  # the point of the test
+    with pytest.raises(Exception):  # noqa: B017 (the point of the test)
         list(factory.reader([b'11222']))
 
 

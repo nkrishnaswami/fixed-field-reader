@@ -1,4 +1,16 @@
-from .error import Error, RowError, RowLengthError, InitError
-from .fixedfieldreader import FixedFieldReader
-from .fixedfieldreader import FixedFieldDictReader
-from .fixedfieldreader import FixedFieldReaderFactory
+from .error import Error, InitError, RowError, RowLengthError
+from .fixedfieldreader import (
+    FixedFieldDictReader,
+    FixedFieldReader,
+    FixedFieldReaderFactory,
+)
+
+__all__ = [
+    'Error',
+    'FixedFieldDictReader',
+    'FixedFieldReader',
+    'FixedFieldReaderFactory',
+    'InitError',
+    'RowError',
+    'RowLengthError',
+]
