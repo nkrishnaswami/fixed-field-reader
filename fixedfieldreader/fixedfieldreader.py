@@ -66,7 +66,7 @@ class FixedFieldReaderBase(object):
     def _split(self, line):
         line = line.rstrip(b'\r\n')
         try:
-            return (
+            return tuple(
                 x.strip().decode('utf-8')
                 for x in self.unpack(line)
             )
@@ -80,13 +80,16 @@ class FixedFieldReaderBase(object):
 
 class FixedFieldReader(FixedFieldReaderBase):
     """Class for reading files with lines structured as fixed-width fields
-    and providing fields as tuples.
+    and providing fields as namedtuples.
 
     """
     def __init__(self, file, struct, names, wholeline, badlines='error'):
         """@param file the file (iterable of lines) to read.
         @param struct the struct instance for the fields.
-        @param names an iterable of field names.
+        @param names an iterable of field names. Names that aren't valid
+          identifiers (e.g. "358_cause_recode") or are repeated get
+          positional names in the namedtuple (e.g. "_39"); see
+          `collections.namedtuple`'s `rename` argument.
         @param wholeline if true, throw an exception if the field
           sizes do not comprise the entire line.
         @param badlines one of 'error' (raise an exception), 'warn'
@@ -96,16 +99,17 @@ class FixedFieldReader(FixedFieldReaderBase):
 
         """
         super().__init__(file, struct, names, wholeline, badlines)
+        self.Row = namedtuple('Row', self.names, rename=True)
 
     def __iter__(self):
         for line in self._readlines():
             try:
-                yield self._split(line)
+                yield self.Row._make(self._split(line))
             except Error as e:
                 if self.badlines == 'error':
                     raise
                 elif self.badlines == 'warn':
-                    logger.warn(str(e))
+                    logger.warning(str(e))
                 else:
                     pass
 
@@ -137,7 +141,7 @@ class FixedFieldDictReader(FixedFieldReaderBase):
                 if self.badlines == 'error':
                     raise
                 elif self.badlines == 'warn':
-                    logger.warn(str(e))
+                    logger.warning(str(e))
                 else:
                     pass
 
