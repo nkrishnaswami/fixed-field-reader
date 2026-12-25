@@ -1,0 +1,7 @@
+name,width,type,na_values,number,label
+enterprise_flag,1,s,,1,Enterprise Flag
+record_number,7,s,,2,Record Number
+unit_type_xx_number_of_bedrooms,1,s,,11,Unit Type XX-Number of Bedrooms
+unit_type_xx_number_of_units,6,decimal,,12,Unit Type XX-Number of Units
+unit_type_xx_affordability_level,1,s,9,13,Unit Type XX-Affordability Level
+unit_type_xx_tenant_income_indicator,1,s,,14,Unit Type XX-Tenant Income Indicator

@@ -83,11 +83,14 @@ factory = ffr.FixedFieldReaderFactory.from_csv(
 `types` overrides fields' types, for callables, which a CSV file can't hold.
 
 [`examples/pudb_spec.py`](https://github.com/nkrishnaswami/fixed-field-reader/blob/main/examples/pudb_spec.py)
-makes CSV specs from the data dictionary of FHFA's
-[Enterprise Public Use Database](https://www.fhfa.gov/data/pudb) (2024
-and later), including each field's missing-value codes and whether it's a
-decimal or an integer amount. The specs for the 2024 release are in
-[`examples/pudb/2024`](https://github.com/nkrishnaswami/fixed-field-reader/tree/main/examples/pudb/2024):
+makes CSV specs from the data dictionaries of FHFA's
+[Enterprise Public Use Database](https://www.fhfa.gov/data/pudb),
+including each field's missing-value codes and whether it's a decimal or an
+integer amount. It reads the single dictionary of 2024 and later releases,
+and the per-table dictionaries of earlier ones (checked on 2018 and 2023),
+naming their fields from their labels. The specs for the 2024 and 2023
+releases are in
+[`examples/pudb`](https://github.com/nkrishnaswami/fixed-field-reader/tree/main/examples/pudb):
 
 ```python
 factory = ffr.FixedFieldReaderFactory.from_csv(
