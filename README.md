@@ -82,12 +82,12 @@ factory = ffr.FixedFieldReaderFactory.from_csv(
 
 `types` overrides fields' types, for callables, which a CSV file can't hold.
 
-[`examples/pudb_spec.py`](https://github.com/nkrishnaswami/fixed-field-reader/blob/master/examples/pudb_spec.py)
+[`examples/pudb_spec.py`](https://github.com/nkrishnaswami/fixed-field-reader/blob/main/examples/pudb_spec.py)
 makes CSV specs from the data dictionary of FHFA's
 [Enterprise Public Use Database](https://www.fhfa.gov/data/pudb) (2024
 and later), including each field's missing-value codes and whether it's a
 decimal or an integer amount. The specs for the 2024 release are in
-[`examples/pudb/2024`](https://github.com/nkrishnaswami/fixed-field-reader/tree/master/examples/pudb/2024):
+[`examples/pudb/2024`](https://github.com/nkrishnaswami/fixed-field-reader/tree/main/examples/pudb/2024):
 
 ```python
 factory = ffr.FixedFieldReaderFactory.from_csv(
@@ -98,7 +98,7 @@ with open('fnma_sf2024c_loans.txt', 'rb') as file:
 ```
 
 For a worked example on CDC mortality data, see
-[examples.ipynb](https://github.com/nkrishnaswami/fixed-field-reader/blob/master/examples/examples.ipynb).
+[examples.ipynb](https://github.com/nkrishnaswami/fixed-field-reader/blob/main/examples/examples.ipynb).
 
 ## Development
 ```bash
@@ -118,4 +118,4 @@ uploads it to PyPI.
 
 ## License
 Licensed under the
-[Apache License, Version 2.0](https://github.com/nkrishnaswami/fixed-field-reader/blob/master/LICENSE.txt).
+[Apache License, Version 2.0](https://github.com/nkrishnaswami/fixed-field-reader/blob/main/LICENSE.txt).
