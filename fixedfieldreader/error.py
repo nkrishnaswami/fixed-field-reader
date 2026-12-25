@@ -1,4 +1,4 @@
-class Error(BaseException):
+class Error(Exception):
     def __init__(self, msg):
         super().__init__(msg)
 
