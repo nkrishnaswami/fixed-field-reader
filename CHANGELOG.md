@@ -6,6 +6,10 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- API documentation, built with pdoc and published at
+  https://nkrishnaswami.github.io/fixed-field-reader/. The docstrings are
+  in Google style, and ruff's pydocstyle rules check that every public
+  class and method has one.
 - `examples/pudb_spec.py` reads the PUDB data dictionaries of releases
   before 2024 too (one PDF per table, without header names), naming fields
   from their labels, and `examples/pudb/2023` has the specs for 2023.
