@@ -17,17 +17,16 @@
 fixed-width fields and a factory for creating them.
 
 """
-from collections import namedtuple
 import logging
 import struct
+from collections import namedtuple
 
-from .error import *
-
+from .error import Error, InitError, RowLengthError
 
 logger = logging.getLogger(__name__)
 
 
-class FixedFieldReaderBase(object):
+class FixedFieldReaderBase:
     """Base class for reading iterables of lines structured as fixed-width
     fields.
 
@@ -49,8 +48,7 @@ class FixedFieldReaderBase(object):
         self.names = names
         if badlines not in {'error', 'warn', 'ignore'}:
             raise InitError(
-                '`badlines` must be one of "error", "warn" or "ignore", not "{}"'.format(
-                    badlines))
+                f'`badlines` must be one of "error", "warn" or "ignore", not "{badlines}"')
         self.badlines = badlines
         if wholeline:
             self.unpack = self.struct.unpack
@@ -73,9 +71,9 @@ class FixedFieldReaderBase(object):
         except struct.error as error:
             raise RowLengthError(
                 self.line_num,
-                str(error) + " but line is {} bytes".format(len(line)),
+                str(error) + f" but line is {len(line)} bytes",
                 exp_len=self.struct.size,
-                act_len=len(line))
+                act_len=len(line)) from error
 
 
 class FixedFieldReader(FixedFieldReaderBase):
@@ -136,7 +134,7 @@ class FixedFieldDictReader(FixedFieldReaderBase):
     def __iter__(self):
         for line in self._readlines():
             try:
-                yield dict(zip(self.names,self._split(line)))
+                yield dict(zip(self.names, self._split(line), strict=True))
             except Error as e:
                 if self.badlines == 'error':
                     raise
@@ -146,7 +144,7 @@ class FixedFieldDictReader(FixedFieldReaderBase):
                     pass
 
 
-class FixedFieldReaderFactory(object):
+class FixedFieldReaderFactory:
     """Class for creating FixedFieldReaders from iterables of tuples
     describing their fields.
 

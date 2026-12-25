@@ -1,0 +1,61 @@
+[project]
+name = "fixedfieldreader"
+version = "2.0.0"
+description = "Reader for lines with fixed-width fields"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE.txt"]
+authors = [{ name = "Natarajan Krishnaswami", email = "nkrish@acm.org" }]
+keywords = ["fixed-width", "file-format", "reader"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/nkrishnaswami/fixed-field-reader"
+Changelog = "https://github.com/nkrishnaswami/fixed-field-reader/blob/master/CHANGELOG.md"
+
+[build-system]
+# 0.14 writes sdists as pax tar archives, which PyPI will require (GNU tar
+# sdists are deprecated).
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "ruff>=0.14",
+]
+# For running examples/examples.ipynb.
+examples = [
+    "pandas>=2.2",
+    "jupyter>=1.1",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+addopts = ["--strict-markers"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["fixedfieldreader"]
+
+[tool.ruff.lint]
+extend-select = ["B", "I", "UP"]

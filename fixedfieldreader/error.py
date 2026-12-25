@@ -5,7 +5,7 @@ class Error(Exception):
 
 class RowError(Error):
     def __init__(self, line_num, msg):
-        super().__init__("Error at line {}: {}".format(line_num, msg))
+        super().__init__(f"Error at line {line_num}: {msg}")
         self.line_num = line_num
     
 class RowLengthError(RowError):
@@ -17,4 +17,4 @@ class RowLengthError(RowError):
 
 class InitError(Error):
     def __init__(self, msg):
-        super().__init__("Initialization Error: {}".format(msg))
+        super().__init__(f"Initialization Error: {msg}")
