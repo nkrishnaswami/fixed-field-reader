@@ -3,10 +3,12 @@ given.
 
     uv run docs/build.py [OUTPUT_DIR]
 """
+import re
 import sys
 from pathlib import Path
 
 import pdoc
+import pdoc.docstrings
 import pdoc.render
 
 # The package's public names are all re-exported by the package (its
@@ -23,6 +25,24 @@ SOURCE_URL = (
     'https://github.com/nkrishnaswami/fixed-field-reader/blob/main/'
     'fixedfieldreader/'
 )
+
+
+# An argument list entry for `*args` or `**kwargs`, e.g. "    *fields: ...".
+STAR_ARGUMENT = re.compile(r'^(\s+)(\*{1,2})(?=\w+:)', re.MULTILINE)
+
+_google = pdoc.docstrings.google
+
+
+def google(docstring):
+    """Convert a Google-style docstring as pdoc does, escaping the stars of
+    `*args` and `**kwargs` entries, which pdoc puts in bold (`**name:**`) as
+    they are, so Markdown reads `***fields:**` as a star and bold text.
+    """
+    return _google(STAR_ARGUMENT.sub(
+        lambda match: match[1] + match[2].replace('*', '\\*'), docstring))
+
+
+pdoc.docstrings.google = google
 
 
 def main():

@@ -364,8 +364,10 @@ class FixedFieldReaderFactory:
     """
     Descriptor = namedtuple(
         'Descriptor', ['name', 'len', 'type', 'na_values'], defaults=[()])
-    Descriptor.__doc__ = """A field's description: `(name, len, type,
-    na_values)`, with `na_values` optional (by default, none)."""
+    Descriptor.__doc__ = """A field's description.
+
+    It's a namedtuple of `(name, len, type, na_values)`, with `na_values`
+    optional (by default, none)."""
 
     def __init__(self, *descriptors, separator=0):
         if (not isinstance(separator, int) or isinstance(separator, bool)
@@ -410,10 +412,11 @@ class FixedFieldReaderFactory:
         Record layouts usually give fields' first and last positions.
 
         Args:
-            *fields: Tuples of `(name, start, end, type)` or `(name, start,
-                end, type, na_values)`, in order. `start` and `end` are the
-                field's first and last positions, counted from 1 and
-                inclusive, so a field in positions 5-7 is 3 bytes wide.
+            *fields: Tuples of `(name, start, end, type)` or
+                `(name, start, end, type, na_values)`, in order. `start`
+                and `end` are the field's first and last positions, counted
+                from 1 and inclusive, so a field in positions 5-7 is 3 bytes
+                wide.
                 `name`, `type` and `na_values` are as for the constructor.
                 The bytes between fields are skipped.
 
