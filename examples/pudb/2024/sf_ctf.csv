@@ -2,7 +2,7 @@ name,width,type,na_values,number,label
 enterprise,1,s,,1,Enterprise Flag
 record_num_sf_ctf,8,s,,2,Record Number
 state_fips,2,s,00,3,US Postal State Code
-cbsa_metro_code,5,s,,4,Metropolitan Statistical Area (MSA) Code
+cbsa_metro_code,5,s,00000,4,Metropolitan Statistical Area (MSA) Code
 county_fips,3,s,000,5,County - 2020 Census
 tract_2020,6,s,000000,6,Census Tract - 2020 Census
 tract_minority_pct,6,decimal,9999.0,7,2020 Census Tract - Percent Minority

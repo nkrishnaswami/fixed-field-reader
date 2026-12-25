@@ -1,0 +1,19 @@
+name,width,type,na_values,number,label
+enterprise_flag,1,s,,1,Enterprise Flag
+record_number,7,s,,2,Record Number
+msa_code,1,s,,3,Metropolitan Statistical Area (MSA) Code
+census_tract_percent_minority_2020,1,s,9,4,2020 Census Tract - Percent Minority
+tract_income_ratio,1,s,9,5,Tract Income Ratio
+borrower_income_ratio_or_rent_affordability_category,1,s,9,6,Borrower Income Ratio or Rent Affordability Category
+date_of_mortgage_note,1,s,9,7,Date of Mortgage Note
+purpose_of_loan,1,s,9,8,Purpose of Loan
+federal_guarantee,1,s,,9,Federal Guarantee
+type_of_seller_institution,1,s,,10,Type of Seller Institution
+borrower_race_or_national_origin,1,s,9,11,"Borrower Race or National Origin, and Ethnicity"
+co_borrower_race_or_national_origin,1,s,9,12,"Co-Borrower Race or National Origin, and Ethnicity"
+borrower_sex,1,s,4|9,13,Borrower Sex
+co_borrower_sex,1,s,4|9,14,Co-Borrower Sex
+occupancy_code,1,s,9,15,Occupancy Code
+number_of_units,1,s,,16,Number of Units
+unit_owner_occupied,1,s,,17,Unit - Owner Occupied
+unit_affordability_category,1,s,9|0,18,Unit - Affordability Category

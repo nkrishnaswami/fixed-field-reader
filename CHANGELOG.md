@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `examples/pudb_spec.py` reads the PUDB data dictionaries of releases
+  before 2024 too (one PDF per table, without header names), naming fields
+  from their labels, and `examples/pudb/2023` has the specs for 2023.
+
+### Fixed
+- `examples/pudb_spec.py` counts "Missing code" labels as missing, so the
+  2024 census tract files' MSA code `00000` is read as `None`.
+
 ## [2.0.0] - 2026-12-25
 
 ### Added

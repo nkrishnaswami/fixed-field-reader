@@ -1,0 +1,17 @@
+name,width,type,na_values,number,label
+enterprise_flag,1,s,,1,Enterprise Flag
+record_number,7,s,,2,Record Number
+census_tract_percent_minority_2020,1,s,9,3,2020 Census Tract - Percent Minority
+tract_income_ratio,1,s,9,4,Tract Income Ratio
+borrower_income_ratio,1,s,9,5,Borrower Income Ratio
+ltv_at_origination,1,s,9,6,"Loan-to-Value Ratio (LTV) at Origination, or Combined LTV (CLTV) where available"
+purpose_of_loan,1,s,,7,Purpose of Loan
+federal_guarantee,1,s,,8,Federal Guarantee
+credit_score,1,s,9,9,Credit Score
+product_type,1,s,9,10,Product Type
+purchase_price,9,int,999999999,11,Purchase Price
+interest_rate_at_origination,2,s,99,12,Interest Rate at Origination
+term_of_mortgage_at_origination,1,s,9,13,Term of Mortgage at Origination
+amortization_term,1,s,9,14,Amortization Term
+portfolio_flag,1,s,,15,Portfolio Flag
+percent_repurchased,6,decimal,9999.0,16,Percent Repurchased

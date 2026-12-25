@@ -1,0 +1,38 @@
+name,width,type,na_values,number,label
+enterprise_flag,1,s,,1,Enterprise Flag
+record_number,7,s,,2,Record Number
+us_postal_state_code,2,s,00,3,US Postal State Code
+msa_code,5,s,00000,4,Metropolitan Statistical Area (MSA) Code
+county_2020_census,3,s,000,5,County - 2020 Census
+census_tract_2020_census,6,s,000000,6,Census Tract - 2020 Census
+census_tract_percent_minority_2020,6,decimal,9999.0,7,2020 Census Tract - Percent Minority
+census_tract_median_income_2020,6,int,999999,8,2020 Census Tract - Median Income
+local_area_median_income,6,int,999999,9,Local Area Median Income
+tract_income_ratio,8,decimal,,10,Tract Income Ratio
+area_median_family_income,6,int,999999,11,Area Median Family Income (2023)
+acquisition_upb,9,int,999999999,12,Acquisition Unpaid Principal Balance (UPB)
+purpose_of_loan,1,s,,13,Purpose of Loan
+type_of_seller_institution,1,s,,14,Type of Seller Institution
+federal_guarantee,1,s,,15,Federal Guarantee
+lien_status,1,s,4,16,Lien Status
+ltv_at_origination,6,decimal,999.00,17,"Loan-to-Value Ratio (LTV) at Origination, or Combined LTV (CLTV) where available"
+date_of_mortgage_note,1,s,9,18,Date of Mortgage Note
+term_of_mortgage_at_origination,3,int,999,19,Term of Mortgage at Origination
+number_of_units,1,s,9,20,Number of Units
+interest_rate_at_origination,6,decimal,99.000,21,Interest Rate at Origination
+note_amount,9,int,999999999,22,Note Amount
+property_value,9,int,999999999,23,Property Value
+prepayment_penalty_term,3,int,999,24,Prepayment Penalty Term
+non_fully_amortizing_feature_balloon,1,s,9,25,Non-fully Amortizing Feature - Balloon
+non_fully_amortizing_feature_interest_only,1,s,9,26,Non-fully Amortizing Feature – Interest-only
+non_fully_amortizing_feature_negative_amortization,1,s,9,27,Non-fully Amortizing Feature – Negative Amortization
+non_fully_amortizing_feature_other,1,s,9,28,Non-fully Amortizing Feature - Other
+multifamily_affordable_units_percent,3,int,999,29,Multifamily Affordable Units - Percent
+construction_method,1,s,9,30,Construction Method
+rural_census_tract,1,s,,31,Rural Census Tract
+lower_mississippi_delta_county,1,s,,32,Lower Mississippi Delta County
+middle_appalachia_county,1,s,,33,Middle Appalachia County
+persistent_poverty_county,1,s,,34,Persistent Poverty County
+area_of_concentrated_poverty,1,s,,35,Area of Concentrated Poverty
+high_opportunity_area,1,s,,36,High Opportunity Area
+colonias_tract,1,s,,37,Colonias Tract

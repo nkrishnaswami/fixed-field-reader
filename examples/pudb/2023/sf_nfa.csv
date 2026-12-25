@@ -1,0 +1,16 @@
+name,width,type,na_values,number,label
+enterprise_flag,1,s,,1,Enterprise Flag
+record_number,7,s,,2,Record Number
+msa_code,1,s,,3,Metropolitan Statistical Area (MSA) Code
+census_tract_percent_minority_2020,1,s,9,4,2020 Census Tract - Percent Minority
+tract_income_ratio,1,s,9,5,Tract Income Ratio
+borrower_income_ratio,1,s,9,6,Borrower Income Ratio
+ltv_at_origination,1,s,9,7,"Loan-to-Value Ratio (LTV) at Origination, or Combined LTV (CLTV) where available"
+purpose_of_loan,1,s,9,8,Purpose of Loan
+federal_guarantee,1,s,,9,Federal Guarantee
+borrower_race_or_national_origin,1,s,9,10,"Borrower Race or National Origin, and Ethnicity"
+co_borrower_race_or_national_origin,1,s,9,11,"Co-Borrower Race or National Origin, and Ethnicity"
+borrower_sex,1,s,4|9,12,Borrower Sex
+co_borrower_sex,1,s,4|9,13,Co-Borrower Sex
+number_of_units,1,s,,14,Number of Units
+unit_affordability_category,1,s,9|0,15,Unit - Affordability Category
